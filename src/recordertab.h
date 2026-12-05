@@ -46,6 +46,9 @@ private slots:
     void onPortalReady(uint nodeId, QSize streamSize, QRect streamGeometry);
     void onPortalFailed(const QString &message);
     void onProcessFinished(int exitCode, QProcess::ExitStatus status);
+    void editLastCapture();
+    void placeEditButton();
+    void showEditButton();
 
 private:
     enum class State { Idle, Starting, Recording, Stopping };
@@ -113,6 +116,8 @@ private:
     QWidget *m_settings = nullptr;
     QLabel *m_preview = nullptr;
     QString m_savedPath;
+    QString m_lastCapture; // most recent finished recording, editable via the Edit button
+    QPushButton *m_edit = nullptr;
     QSize m_previewSize;
     QByteArray m_previewBuf;
 };

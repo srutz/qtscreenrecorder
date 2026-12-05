@@ -1,0 +1,55 @@
+# Local build + install:
+#   flatpak install flathub org.kde.Platform//6.10 org.kde.Sdk//6.10
+#   flatpak-builder --user --install --force-clean build-flatpak packaging/flatpak/io.github.srutz.qtscreenrecorder.yml
+#   flatpak run io.github.srutz.qtscreenrecorder
+app-id: io.github.srutz.qtscreenrecorder
+runtime: org.kde.Platform
+runtime-version: '6.10'   # verify with: flatpak remote-ls flathub --runtime | grep org.kde.Platform
+sdk: org.kde.Sdk
+command: qtscreenrecorder
+
+finish-args:
+  - --socket=wayland
+  - --socket=pulseaudio          # audio capture + level meter (pulsesrc)
+  - --share=ipc
+  - --device=dri
+  - --filesystem=xdg-videos         # default output folder (Movies location)
+
+cleanup:
+  - /include
+  - /lib/pkgconfig
+  - /share/man
+  - '*.a'
+
+modules:
+  # x264 + ffmpeg: the in-app editor shells out to the ffmpeg/ffprobe binaries,
+  # which the runtime does not ship.
+  - name: x264
+    config-opts: [--enable-shared, --disable-cli]
+    sources:
+      - type: git
+        url: https://code.videolan.org/videolan/x264.git
+        branch: stable
+        commit: b35605ace3ddf7c1a5d67a2eb553f034aef41d55
+
+  - name: ffmpeg
+    config-opts:
+      - --enable-gpl
+      - --enable-libx264
+      - --enable-libvpx
+      - --disable-doc
+      - --disable-ffplay
+      - --disable-debug
+    sources:
+      - type: git
+        url: https://git.ffmpeg.org/ffmpeg.git
+        tag: n7.1.1
+        commit: db69d06eeeab4f46da15030a80d539efb4503ca8
+
+  - name: qtscreenrecorder
+    buildsystem: cmake-ninja
+    config-opts: [-DCMAKE_BUILD_TYPE=Release]
+    sources:
+      - type: dir
+        path: ../..
+        skip: [build, .cache, .git]

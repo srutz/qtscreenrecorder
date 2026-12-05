@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.srutz.qtscreenrecorder</id>
+  <name>QtScreenRecorder</name>
+  <summary>Screen recorder for Wayland desktops</summary>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>BSD-3-Clause</project_license>
+  <developer id="io.github.srutz">
+    <name>srutz</name>
+  </developer>
+  <description>
+    <p>Record a screen, window or region on Wayland using the desktop portal and PipeWire, with optional audio capture and a built-in editor for trimming and exporting recordings.</p>
+  </description>
+  <launchable type="desktop-id">io.github.srutz.qtscreenrecorder.desktop</launchable>
+  <url type="homepage">https://github.com/srutz/qtscreenrecorder</url>
+  <url type="bugtracker">https://github.com/srutz/qtscreenrecorder/issues</url>
+  <content_rating type="oars-1.1"/>
+  <categories>
+    <category>AudioVideo</category>
+    <category>Video</category>
+  </categories>
+  <provides>
+    <binary>qtscreenrecorder</binary>
+  </provides>
+  <releases>
+    <release version="0.1" date="2026-12-05"/>
+  </releases>
+</component>

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QtScreenRecorder
+GenericName=Screen Recorder
+Comment=Record your Wayland desktop
+Exec=qtscreenrecorder
+Icon=io.github.srutz.qtscreenrecorder
+Terminal=false
+Categories=AudioVideo;Video;Recorder;Qt;
+Keywords=screen;recorder;screencast;capture;wayland;
+StartupNotify=true

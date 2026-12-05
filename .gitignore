@@ -75,3 +75,9 @@ CMakeLists.txt.user*
 build
 
 CMakeUserPresets.json
+
+# packaging
+build-flatpak/
+.flatpak-builder/
+dist/
+.cache/

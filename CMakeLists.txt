@@ -30,3 +30,31 @@ target_compile_definitions(${PROJECT_NAME} PRIVATE PROJECT_VERSION_STRING="${PRO
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets Qt6::DBus)
 
 qt_finalize_executable(${PROJECT_NAME})
+
+# ---------------------------------------------------------------------------
+# Install rules + .deb packaging (cmake --build build --target package)
+# ---------------------------------------------------------------------------
+include(GNUInstallDirs)
+set(APP_ID io.github.srutz.qtscreenrecorder)
+
+install(TARGETS ${PROJECT_NAME} RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+install(FILES packaging/${APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+install(FILES packaging/${APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+install(FILES packaging/${APP_ID}.svg DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+
+set(CPACK_GENERATOR DEB)
+set(CPACK_PACKAGE_NAME ${PROJECT_NAME})
+set(CPACK_PACKAGE_VERSION ${PROJECT_VERSION})
+set(CPACK_PACKAGE_CONTACT "srutz <https://github.com/srutz/qtscreenrecorder>")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Screen recorder for Wayland desktops")
+set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
+set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+set(CPACK_DEBIAN_PACKAGE_SECTION video)
+set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/srutz/qtscreenrecorder")
+set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON) # Qt/X11/EGL libs are derived from the binary
+# Runtime tools and plugins the app starts as child processes (not linked, so not auto-detected).
+set(CPACK_DEBIAN_PACKAGE_DEPENDS
+    "qt6-wayland, xdg-desktop-portal, gstreamer1.0-tools, gstreamer1.0-pipewire, gstreamer1.0-pulseaudio, gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, gstreamer1.0-plugins-bad, gstreamer1.0-plugins-ugly, gstreamer1.0-libav")
+set(CPACK_DEBIAN_PACKAGE_RECOMMENDS
+    "ffmpeg, xdg-desktop-portal-gnome | xdg-desktop-portal-kde | xdg-desktop-portal-wlr")
+include(CPack)

@@ -1,0 +1,21 @@
+name: release-deb
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  deb:
+    runs-on: ubuntu-latest   # Qt/gcc here decides the minimum Qt the .deb will require
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build g++ qt6-base-dev qt6-wayland
+      - run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          cmake --build build
+          cpack --config build/CPackConfig.json -B dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.deb

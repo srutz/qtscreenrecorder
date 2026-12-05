@@ -4,6 +4,7 @@
 #include "screencastportal.h"
 #include "settingsdialog.h"
 #include "toast.h"
+#include "videoeditdialog.h"
 
 #include <QButtonGroup>
 #include <QBuffer>
@@ -244,6 +245,14 @@ RecorderTab::RecorderTab(QWidget *parent)
         if (link == QLatin1String("qsr-copy:")) {
             QGuiApplication::clipboard()->setText(m_savedPath);
             Toast::showToast(this, tr("Path copied to clipboard"), 1500);
+        } else if (link == QLatin1String("qsr-folder:")) {
+            // select the file in the file manager; fall back to just opening its folder
+            const QString uri = QUrl::fromLocalFile(m_savedPath).toString(QUrl::FullyEncoded);
+            QDBusMessage msg = QDBusMessage::createMethodCall("org.freedesktop.FileManager1", "/org/freedesktop/FileManager1",
+                                                              "org.freedesktop.FileManager1", "ShowItems");
+            msg.setArguments({QStringList{uri}, QString()});
+            if (QDBusConnection::sessionBus().call(msg, QDBus::Block, 2000).type() == QDBusMessage::ErrorMessage)
+                QDesktopServices::openUrl(QUrl::fromLocalFile(QFileInfo(m_savedPath).absolutePath()));
         } else {
             QDesktopServices::openUrl(QUrl(link)); // opens with the system's default application
         }
@@ -253,7 +262,7 @@ RecorderTab::RecorderTab(QWidget *parent)
     m_preview->setAlignment(Qt::AlignCenter);
     m_preview->setMinimumSize(336, 210);
     m_preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
-    m_preview->setStyleSheet("background:palette(alternate-base); color:palette(mid); border:1px solid palette(mid); border-radius:4px;");
+    m_preview->setStyleSheet("background:palette(base); border:1px solid palette(dark); border-radius:4px; padding:8px;");
     m_preview->installEventFilter(this);
     m_countTimer = new QTimer(this);
     m_countTimer->setInterval(1000);
@@ -263,6 +272,7 @@ RecorderTab::RecorderTab(QWidget *parent)
     left->addWidget(m_settings);
     left->addStretch(1);
     left->addWidget(m_status);
+    left->addSpacing(16);
     left->addWidget(m_record);
     auto *leftW = new QWidget;
     leftW->setLayout(left);
@@ -272,6 +282,16 @@ RecorderTab::RecorderTab(QWidget *parent)
     auto *splitter = new QSplitter(Qt::Horizontal);
     splitter->setChildrenCollapsible(false);
     splitter->addWidget(leftW);
+    m_edit = new QPushButton(tr("Edit…"), m_preview); // overlaid inside the preview area
+    m_edit->setToolTip(VideoEditDialog::missingTools().isEmpty()
+                           ? tr("Cut, rotate, crop or convert the last recording to a GIF")
+                           : tr("Editing needs ffmpeg and ffprobe, which are not installed"));
+    m_edit->setMinimumHeight(32);
+    m_edit->adjustSize();
+    m_edit->raise();
+    m_edit->setCursor(Qt::PointingHandCursor);
+    m_edit->hide(); // only shown once something has been captured
+    connect(m_edit, &QPushButton::clicked, this, &RecorderTab::editLastCapture);
     splitter->addWidget(m_preview);
     splitter->setStretchFactor(0, 0);
     splitter->setStretchFactor(1, 1);
@@ -430,28 +450,41 @@ void RecorderTab::setStatus(const QString &text)
 void RecorderTab::setStatusLink(const QString &prefix, const QString &path)
 {
     m_savedPath = path;
-    QString copy = QStringLiteral("⧉");
-    const QIcon icon = QIcon::fromTheme("edit-copy");
-    if (!icon.isNull()) {
+    auto iconHtml = [](const char *themeName, const QString &fallback) {
+        const QIcon icon = QIcon::fromTheme(themeName);
+        if (icon.isNull())
+            return fallback;
         QByteArray png;
         QBuffer buf(&png);
         buf.open(QIODevice::WriteOnly);
         icon.pixmap(14, 14).save(&buf, "PNG");
-        copy = QStringLiteral("<img src=\"data:image/png;base64,%1\" width=14 height=14>").arg(QString::fromLatin1(png.toBase64()));
-    }
+        return QStringLiteral("<img src=\"data:image/png;base64,%1\" width=14 height=14>").arg(QString::fromLatin1(png.toBase64()));
+    };
+    const QString copy = iconHtml("edit-copy", QStringLiteral("⧉"));
+    const QString folder = iconHtml("folder-open", QStringLiteral("📂"));
     m_status->setTextFormat(Qt::RichText);
     m_status->setText(prefix.toHtmlEscaped()
-                      + QStringLiteral("<a href=\"%1\">%2</a> &nbsp;<a href=\"qsr-copy:\" title=\"%3\" style=\"text-decoration:none\">%4</a>")
+                      + QStringLiteral("<a href=\"%1\">%2</a> &nbsp;<a href=\"qsr-copy:\" title=\"%3\" style=\"text-decoration:none\">%4</a> &nbsp;<a href=\"qsr-folder:\" title=\"%5\" style=\"text-decoration:none\">%6</a>")
                             .arg(QUrl::fromLocalFile(path).toString(QUrl::FullyEncoded).toHtmlEscaped(),
-                                 QFileInfo(path).fileName().toHtmlEscaped(), tr("Copy full path to clipboard"), copy));
+                                 QFileInfo(path).fileName().toHtmlEscaped(), tr("Copy full path to clipboard"), copy)
+                            .arg(tr("Show in folder"), folder));
     m_status->setToolTip(path);
 }
 
 void RecorderTab::clearPreview()
 {
+    // placeholder text: the theme's text colour, slightly softened toward the background
+    const QPalette app = QGuiApplication::palette();
+    const QColor fg = app.color(QPalette::WindowText);
+    const QColor bg = app.color(QPalette::Base);
+    QPalette pal = m_preview->palette();
+    pal.setColor(QPalette::WindowText, QColor::fromRgbF(fg.redF() * 0.75 + bg.redF() * 0.25,
+                                                        fg.greenF() * 0.75 + bg.greenF() * 0.25,
+                                                        fg.blueF() * 0.75 + bg.blueF() * 0.25));
+    m_preview->setPalette(pal);
     m_previewBuf.clear();
     if (m_regionBtn->isChecked() && !m_regionShot.isNull() && m_state == State::Idle) {
-        m_preview->setPixmap(m_regionShot.scaled(m_preview->size() * m_preview->devicePixelRatio(),
+        m_preview->setPixmap(m_regionShot.scaled(m_preview->contentsRect().size() * m_preview->devicePixelRatio(),
                                                  Qt::KeepAspectRatio, Qt::SmoothTransformation));
         return;
     }
@@ -459,10 +492,26 @@ void RecorderTab::clearPreview()
     m_preview->setText(tr("Live preview appears here while recording"));
 }
 
+void RecorderTab::placeEditButton()
+{
+    m_edit->adjustSize();
+    m_edit->move((m_preview->width() - m_edit->width()) / 2, m_preview->height() - m_edit->height() - 10);
+}
+
+void RecorderTab::showEditButton()
+{
+    placeEditButton();
+    m_edit->show();
+    m_edit->raise();
+}
+
 bool RecorderTab::eventFilter(QObject *o, QEvent *e)
 {
-    if (o == m_preview && e->type() == QEvent::Resize && m_state == State::Idle)
-        clearPreview();
+    if (o == m_preview && e->type() == QEvent::Resize) {
+        placeEditButton();
+        if (m_state == State::Idle)
+            clearPreview();
+    }
     return QWidget::eventFilter(o, e);
 }
 
@@ -478,7 +527,7 @@ void RecorderTab::consumePreview()
     const char *last = m_previewBuf.constData() + (n - 1) * frame; // show only the newest frame
     QImage img(reinterpret_cast<const uchar *>(last), m_previewSize.width(), m_previewSize.height(),
                m_previewSize.width() * 3, QImage::Format_RGB888);
-    m_preview->setPixmap(QPixmap::fromImage(img).scaled(m_preview->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    m_preview->setPixmap(QPixmap::fromImage(img).scaled(m_preview->contentsRect().size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
     m_previewBuf.remove(0, n * frame);
 }
 
@@ -492,6 +541,10 @@ void RecorderTab::updateUi()
 {
     const bool idle = m_state == State::Idle;
     m_settings->setEnabled(idle);
+    if (idle && !m_lastCapture.isEmpty())
+        showEditButton();
+    else
+        m_edit->hide();
     const bool region = m_regionBtn->isChecked();
     m_regionLabel->setText(region ? (m_region.isEmpty() ? tr("No region selected")
                                                         : tr("Region %1×%2 at (%3, %4)")
@@ -863,6 +916,30 @@ void RecorderTab::stopRecording()
     });
 }
 
+void RecorderTab::editLastCapture()
+{
+    if (m_lastCapture.isEmpty() || !QFileInfo::exists(m_lastCapture)) {
+        setStatus(tr("The recording no longer exists."));
+        m_lastCapture.clear();
+        m_edit->hide();
+        return;
+    }
+    const QStringList missing = VideoEditDialog::missingTools();
+    if (!missing.isEmpty()) {
+        QMessageBox::warning(this, tr("Editing unavailable"),
+                             tr("Editing needs %1, which was not found in PATH.\n\nInstall ffmpeg (for example “sudo apt install ffmpeg”) and try again.")
+                                 .arg(missing.join(QStringLiteral(", "))));
+        return;
+    }
+    VideoEditDialog dlg(m_lastCapture, window());
+    connect(&dlg, &VideoEditDialog::exported, this, [this](const QString &path) {
+        setStatusLink(tr("Saved: "), path);
+        Toast::showToast(this, tr("Saved %1").arg(QFileInfo(path).fileName()));
+        m_lastCapture = path; // further edits build on the exported file
+    });
+    dlg.exec();
+}
+
 void RecorderTab::onProcessFinished(int exitCode, QProcess::ExitStatus)
 {
     m_clock->stop();
@@ -875,6 +952,8 @@ void RecorderTab::onProcessFinished(int exitCode, QProcess::ExitStatus)
     const bool stoppedByUser = m_state == State::Stopping;
     setState(State::Idle);
     if (QFileInfo(m_outPath).size() > 0 && (stoppedByUser || exitCode == 0)) {
+        m_lastCapture = m_outPath;
+        showEditButton();
         setStatusLink(tr("Saved: "), m_outPath);
         Toast::showToast(this, tr("Saved %1").arg(QFileInfo(m_outPath).fileName()));
         m_name->setText(m_name->completer()->model()->index(0, 0).data().toString());

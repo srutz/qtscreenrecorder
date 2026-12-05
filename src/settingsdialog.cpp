@@ -108,6 +108,15 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     form->addRow(tr("Audio volume:"), volRow);
     form->addRow(tr("Capture area:"), m_mode);
 
+    auto *resetPerms = new QPushButton(tr("Reset screen capture permissions"));
+    connect(resetPerms, &QPushButton::clicked, this, [this, resetPerms] {
+        QSettings s;
+        s.remove("portal/restoreToken");
+        resetPerms->setEnabled(false);
+        resetPerms->setText(tr("Permissions reset"));
+    });
+    form->addRow(tr("Screen grabbing:"), resetPerms);
+
     auto *note = new QLabel(tr("These are the defaults for new tabs. Changes made in a tab are not saved."));
     note->setWordWrap(true);
 
