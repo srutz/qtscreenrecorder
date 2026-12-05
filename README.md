@@ -34,7 +34,27 @@ Packages (`.deb` and Flatpak) are attached to the GitHub releases; see [RELEASIN
 ## Usage
 
 ```bash
-./build/qtscreenrecorder
+qtscreenrecorder [options]
+```
+
+(When running from a build tree, use `./build/qtscreenrecorder`.)
+
+Options:
+
+```
+  -h, --help          Displays help on commandline options.
+  --help-all          Displays help, including generic Qt options.
+  -t, --theme <mode>  Color scheme: dark, light or system (default).
+  --dark              Shortcut for --theme dark.
+  --light             Shortcut for --theme light.
+```
+
+Examples:
+
+```bash
+qtscreenrecorder --help
+qtscreenrecorder --theme dark
+qtscreenrecorder --light
 ```
 
 ## Fonts
