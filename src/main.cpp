@@ -1,3 +1,5 @@
+#include <QCommandLineParser>
+#include <QStyleHints>
 #include <QApplication>
 #include <QDebug>
 #include <QFontDatabase>
@@ -83,6 +85,26 @@ int main(int argc, char *argv[])
         QMessageBox::critical(nullptr, "QtScreenRecorder", "This application only works on Wayland.");
         return 1;
     }
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription("Wayland screen recorder");
+    parser.addHelpOption();
+    QCommandLineOption themeOpt({"t", "theme"}, "Color scheme: dark, light or system (default).", "mode", "system");
+    QCommandLineOption darkOpt("dark", "Shortcut for --theme dark.");
+    QCommandLineOption lightOpt("light", "Shortcut for --theme light.");
+    parser.addOptions({themeOpt, darkOpt, lightOpt});
+    parser.process(app);
+    QString theme = parser.value(themeOpt).toLower();
+    if (parser.isSet(darkOpt))
+        theme = "dark";
+    else if (parser.isSet(lightOpt))
+        theme = "light";
+    if (theme == "dark")
+        QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Dark);
+    else if (theme == "light")
+        QGuiApplication::styleHints()->setColorScheme(Qt::ColorScheme::Light);
+    else if (theme != "system")
+        qWarning("Unknown theme '%s' (use dark, light or system); using system.", qPrintable(theme));
 
     int fontId = QFontDatabase::addApplicationFont(":/common/resources/fonts/Lucide.ttf");
     if (fontId == -1)

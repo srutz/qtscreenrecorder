@@ -2,8 +2,10 @@
 #define RECORDERTAB_H
 
 #include <QProcess>
+#include <QPixmap>
 #include <QRect>
 #include <QSize>
+#include <QVariantMap>
 #include <QWidget>
 
 class QButtonGroup;
@@ -11,6 +13,8 @@ class QCheckBox;
 class QByteArray;
 class QComboBox;
 class QLabel;
+class QProgressBar;
+class QSlider;
 class QLineEdit;
 class QPushButton;
 class QSpinBox;
@@ -27,6 +31,9 @@ public:
     bool isBusy() const { return m_state != State::Idle; }
     void stopRecording();
 
+protected:
+    bool eventFilter(QObject *o, QEvent *e) override;
+
 signals:
     void titleChanged(const QString &title);
 
@@ -34,6 +41,7 @@ private slots:
     void onRecordClicked();
     void chooseRegion();
     void browseFolder();
+    void onScreenshotResponse(uint code, const QVariantMap &results);
     void refreshSuggestions();
     void onPortalReady(uint nodeId, QSize streamSize);
     void onPortalFailed(const QString &message);
@@ -42,6 +50,10 @@ private slots:
 private:
     enum class State { Idle, Starting, Recording, Stopping };
 
+    void showSelector(const QPixmap &background);
+    void beginEncoding(uint nodeId, QSize streamSize);
+    void startCountdown(uint nodeId, QSize streamSize);
+    void cancelCountdown();
     void setState(State s);
     void updateUi();
     void setStatus(const QString &text);
@@ -49,7 +61,13 @@ private:
     void consumePreview();
     void clearPreview();
     QString extension() const;
+    QString plannedPath() const;
     QString uniqueOutputPath() const;
+    void populateAudioSources();
+    void restartMeter();
+    void stopMeter();
+    void consumeMeter();
+    double audioGain() const;
     QStringList buildPipeline(uint nodeId, QSize streamSize, const QString &outPath);
 
     State m_state = State::Idle;
@@ -58,8 +76,26 @@ private:
     QString m_outPath;
     QRect m_region;
     QSize m_regionScreen;
+    qreal m_regionDpr = 1.0;
+    bool m_selecting = false;
+    QString m_shotPath;
+    QPixmap m_shot;        // desktop screenshot taken for region selection
+    QPixmap m_regionShot;  // cropped static preview of the chosen region
+    QSpinBox *m_delay = nullptr;
+    QTimer *m_countTimer = nullptr;
+    QLabel *m_countOverlay = nullptr;
+    int m_countLeft = 0;
     qint64 m_elapsedStart = 0;
     QTimer *m_clock = nullptr;
+
+    QCheckBox *m_audio = nullptr;
+    QComboBox *m_audioSrc = nullptr;
+    QSlider *m_volume = nullptr;
+    QLabel *m_volumeLabel = nullptr;
+    QProgressBar *m_meter = nullptr;
+    QProcess *m_meterProc = nullptr;
+    QByteArray m_meterBuf;
+    QString m_pendingPath;
 
     QLineEdit *m_name = nullptr;
     QLineEdit *m_folder = nullptr;

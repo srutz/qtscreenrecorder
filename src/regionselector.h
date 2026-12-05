@@ -1,6 +1,7 @@
 #ifndef REGIONSELECTOR_H
 #define REGIONSELECTOR_H
 
+#include <QPixmap>
 #include <QPoint>
 #include <QRect>
 #include <QWidget>
@@ -10,6 +11,9 @@ class RegionSelector : public QWidget {
     Q_OBJECT
 public:
     explicit RegionSelector(QScreen *screen);
+
+    // optional screenshot of the desktop, painted behind the dimming layer
+    void setBackground(const QPixmap &pm) { m_bg = pm; }
 
 signals:
     // region in logical (device independent) coordinates of the screen
@@ -24,6 +28,7 @@ protected:
     void keyPressEvent(QKeyEvent *e) override;
 
 private:
+    QPixmap m_bg;
     QPoint m_start, m_current;
     bool m_dragging = false;
     bool m_done = false;
