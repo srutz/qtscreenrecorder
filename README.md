@@ -12,6 +12,18 @@
 
 A screen recorder for Linux Wayland desktops. **Linux + Wayland only** — X11, Windows and macOS are not supported. Implemented using Qt/C++ under the BSD 3-Clause license (see [LICENSE](LICENSE)).
 
+## Integrated editor
+
+Finished recordings can be opened in a built-in editor (requires `ffmpeg` and `ffprobe`). Edits are non-destructive: the original file is kept and the result is exported next to it as `<name>-edit.<ext>`.
+
+![Integrated editor](docs/screenrecorder3.png)
+
+- **Play / Pause** the recording with a timeline showing the current position.
+- **Select and cut:** drag on the timeline to select a region, or use **In** / **Out** to mark it at the playhead. **Cut selection** removes the region, **Keep selection** removes everything else. Removed regions are listed and can be restored individually, and **Undo** reverts the last change.
+- **Rotate** the video by 90° clockwise or counter-clockwise.
+- **Crop** the frame, optionally with a fixed aspect ratio, and reset the crop at any time.
+- **Export** as video (MP4/WebM, with Low to Very high quality) or as an animated GIF with selectable frame rate and width.
+
 ## Build
 
 [Ninja](https://ninja-build.org/) is recommended as the build generator (faster incremental builds than Make; on Debian/Ubuntu: `sudo apt install ninja-build`):
