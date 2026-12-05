@@ -1,0 +1,24 @@
+---
+# Qt-friendly clang-tidy config.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  performance-*,
+  modernize-use-nullptr,
+  modernize-use-override,
+  modernize-use-using,
+  modernize-loop-convert,
+  readability-container-size-empty,
+  readability-redundant-*,
+  misc-unused-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-narrowing-conversions,
+  -bugprone-implicit-widening-of-multiplication-result,
+  -performance-no-int-to-ptr,
+  -clang-analyzer-optin.core.EnumCastOutOfRange
+WarningsAsErrors: ''
+# Only report on our own sources, not Qt or generated moc/ui files.
+HeaderFilterRegex: '.*/qtscreenshoot/src/.*'
+ExcludeHeaderFilterRegex: '.*(autogen|/usr/).*'
+FormatStyle: none

@@ -1,0 +1,20 @@
+---
+# Matches the existing style: 4-space indent, K&R functions, Qt-style pointers.
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: c++20
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+ColumnLimit: 120
+BreakBeforeBraces: Linux          # braces on new line for functions/classes, attached for control flow
+PointerAlignment: Right           # QWidget *parent
+AccessModifierOffset: -4
+NamespaceIndentation: None
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+SortIncludes: Never               # Qt include order is meaningful/hand-grouped
+MaxEmptyLinesToKeep: 2
