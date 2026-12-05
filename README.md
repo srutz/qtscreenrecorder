@@ -12,20 +12,24 @@ A screen recorder for Linux Wayland desktops. **Linux + Wayland only** — X11, 
 
 ## Build
 
+[Ninja](https://ninja-build.org/) is recommended as the build generator (faster incremental builds than Make; on Debian/Ubuntu: `sudo apt install ninja-build`):
+
 ```bash
-cmake -S . -B build
+cmake -S . -B build -G Ninja
 cmake --build build
 ```
 
 For a debug build, use:
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ```
 
-
-
-
+To build a specific version, pass `-DAPP_VERSION=...` to the configure step. The version defaults to the one in `CMakeLists.txt` and is used for the in-app version string and the `.deb` package version:
+```bash
+cmake -S . -B build -G Ninja -DAPP_VERSION=1.2.3
+cmake --build build
+```
 
 ## Install
 

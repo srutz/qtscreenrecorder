@@ -1,5 +1,7 @@
 cmake_minimum_required(VERSION 3.16)
-project(qtscreenrecorder VERSION 0.1 LANGUAGES CXX)
+# Override on the command line with: cmake -DAPP_VERSION=1.2.3 ...
+set(APP_VERSION "0.1" CACHE STRING "Application version (MAJOR.MINOR[.PATCH])")
+project(qtscreenrecorder VERSION ${APP_VERSION} LANGUAGES CXX)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
