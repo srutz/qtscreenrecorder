@@ -9,7 +9,7 @@
 
 ## Build locally
 ```bash
-# .deb  ->  build/qtscreenrecorder_<ver>_amd64.deb
+# .deb  ->  build/qtscreenrecorder_amd64.deb
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build
 (cd build && cpack -G DEB)
 
@@ -20,7 +20,7 @@ flatpak run io.github.srutz.qtscreenrecorder
 ```
 
 ## Install (users)
-- `.deb`: `sudo apt install ./qtscreenrecorder_0.1_amd64.deb`
+- `.deb`: `sudo apt install ./qtscreenrecorder_amd64.deb`
   (requires a Qt6 at least as new as the one it was built against; see `Depends:`).
 - Flatpak bundle: `flatpak install --user qtscreenrecorder.flatpak`
 

@@ -1,5 +1,7 @@
 # QtScreenrecorder (Wayland)
 
+[![Release](https://img.shields.io/github/v/release/srutz/qtscreenrecorder)](https://github.com/srutz/qtscreenrecorder/releases/latest)
+
 ## Screenshots
 
 ![Light theme](docs/screenrecorder1.png)
@@ -33,7 +35,14 @@ cmake --build build
 
 ## Install
 
-Packages (`.deb` and Flatpak) are attached to the GitHub releases; see [RELEASING.md](RELEASING.md).
+Download packages from the [latest release](https://github.com/srutz/qtscreenrecorder/releases/latest) (all versions: [Releases](https://github.com/srutz/qtscreenrecorder/releases)):
+
+- Flatpak: [qtscreenrecorder.flatpak](https://github.com/srutz/qtscreenrecorder/releases/latest/download/qtscreenrecorder.flatpak)
+  Install with `flatpak install --user qtscreenrecorder.flatpak`
+- Debian/Ubuntu: [qtscreenrecorder_amd64.deb](https://github.com/srutz/qtscreenrecorder/releases/latest/download/qtscreenrecorder_amd64.deb)
+  Install with `sudo apt install ./qtscreenrecorder_amd64.deb`
+
+See [RELEASING.md](RELEASING.md) for how releases are made.
 
 ## Usage
 

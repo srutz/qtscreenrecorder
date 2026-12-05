@@ -56,7 +56,7 @@ set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Wayland screen recorder for Linux")
 set(CPACK_PACKAGE_DESCRIPTION
     "QtScreenRecorder records the screen, a window or a region on Linux Wayland desktops, using the desktop screen-cast portal and PipeWire, with optional audio and a built-in editor. It works on Linux with a Wayland session only; X11, Windows and macOS are not supported.")
 set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_SOURCE_DIR}/LICENSE")
-set(CPACK_DEBIAN_FILE_NAME DEB-DEFAULT)
+set(CPACK_DEBIAN_FILE_NAME ${PROJECT_NAME}_amd64.deb) # fixed name so releases/latest/download/ links work
 set(CPACK_DEBIAN_PACKAGE_SECTION video)
 set(CPACK_DEBIAN_PACKAGE_HOMEPAGE "https://github.com/srutz/qtscreenrecorder")
 set(CPACK_DEBIAN_PACKAGE_SHLIBDEPS ON) # Qt/X11/EGL libs are derived from the binary
