@@ -2,7 +2,7 @@
 Type=Application
 Name=QtScreenRecorder
 GenericName=Screen Recorder
-Comment=Record your Wayland desktop
+Comment=Record your screen on Linux Wayland desktops
 Exec=qtscreenrecorder
 Icon=io.github.srutz.qtscreenrecorder
 Terminal=false

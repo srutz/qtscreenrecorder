@@ -2,16 +2,27 @@
 <component type="desktop-application">
   <id>io.github.srutz.qtscreenrecorder</id>
   <name>QtScreenRecorder</name>
-  <summary>Screen recorder for Wayland desktops</summary>
+  <summary>Wayland screen recorder for Linux</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>BSD-3-Clause</project_license>
   <developer id="io.github.srutz">
     <name>srutz</name>
   </developer>
   <description>
-    <p>Record a screen, window or region on Wayland using the desktop portal and PipeWire, with optional audio capture and a built-in editor for trimming and exporting recordings.</p>
+    <p>QtScreenRecorder records your screen, a window or a region on Linux Wayland desktops. It captures through the desktop's screen-cast portal and PipeWire, optionally with audio, and includes an editor for trimming and exporting recordings (MP4, WebM or animated GIF).</p>
+    <p>It is for Linux with a Wayland session only. It does not support X11, Windows or macOS.</p>
   </description>
   <launchable type="desktop-id">io.github.srutz.qtscreenrecorder.desktop</launchable>
+  <screenshots>
+    <screenshot type="default">
+      <image type="source" width="842" height="712">https://raw.githubusercontent.com/srutz/qtscreenrecorder/main/docs/screenrecorder1.png</image>
+      <caption>Recording settings in the light theme</caption>
+    </screenshot>
+    <screenshot>
+      <image type="source" width="1192" height="712">https://raw.githubusercontent.com/srutz/qtscreenrecorder/main/docs/screenrecorder2.png</image>
+      <caption>Region capture with live preview in the dark theme</caption>
+    </screenshot>
+  </screenshots>
   <url type="homepage">https://github.com/srutz/qtscreenrecorder</url>
   <url type="bugtracker">https://github.com/srutz/qtscreenrecorder/issues</url>
   <content_rating type="oars-1.1"/>
@@ -19,6 +30,12 @@
     <category>AudioVideo</category>
     <category>Video</category>
   </categories>
+  <keywords>
+    <keyword>screen recorder</keyword>
+    <keyword>screencast</keyword>
+    <keyword>wayland</keyword>
+    <keyword>pipewire</keyword>
+  </keywords>
   <provides>
     <binary>qtscreenrecorder</binary>
   </provides>

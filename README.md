@@ -1,12 +1,14 @@
-# QtScreenshot
+# QtScreenrecorder (Wayland)
 
-## Demo
+## Screenshots
 
-![Qtscreenshot](docs/demo.gif)
+![Light theme](docs/screenrecorder1.png)
+
+![Dark theme, region capture with live preview](docs/screenrecorder2.png)
 
 ## Description
 
-A screenrecorder tool for Linux Wayland Desktops. Implemented using Qt/C++ under the BSD 3-Clause license (see [LICENSE](LICENSE)).
+A screen recorder for Linux Wayland desktops. **Linux + Wayland only** — X11, Windows and macOS are not supported. Implemented using Qt/C++ under the BSD 3-Clause license (see [LICENSE](LICENSE)).
 
 ## Build
 
@@ -21,18 +23,18 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build
 ```
 
-### For Mac
-
-cmake -B build -S . -DCMAKE_PREFIX_PATH=/Users/sr/Qt/6.9.1/macos
 
 
 
 
+## Install
+
+Packages (`.deb` and Flatpak) are attached to the GitHub releases; see [RELEASING.md](RELEASING.md).
 
 ## Usage
 
 ```bash
-./build/QtScreenshot
+./build/qtscreenrecorder
 ```
 
 ## Fonts
