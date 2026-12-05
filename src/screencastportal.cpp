@@ -8,6 +8,7 @@
 #include <QDBusPendingCall>
 #include <QDBusPendingReply>
 #include <QRandomGenerator>
+#include <QSettings>
 
 namespace {
 const char *kService = "org.freedesktop.portal.Desktop";
@@ -115,6 +116,11 @@ void ScreenCastPortal::onResponse(uint code, const QVariantMap &results)
         opts["types"] = uint(m_allowWindows ? 3 : 1); // 1 = monitor, 2 = window
         opts["multiple"] = false;
         opts["cursor_mode"] = uint(m_embedCursor ? 2 : 1); // 2 = embedded, 1 = hidden
+        // Remember the user's choice so the picker only appears once (portal ScreenCast v4+).
+        opts["persist_mode"] = uint(2); // persist until explicitly revoked
+        const QString saved = QSettings().value(tokenKey()).toString();
+        if (!saved.isEmpty())
+            opts["restore_token"] = saved;
         call("SelectSources", {QVariant::fromValue(QDBusObjectPath(m_session)), opts}, token);
         break;
     }
@@ -142,16 +148,24 @@ void ScreenCastPortal::onResponse(uint code, const QVariantMap &results)
             return;
         }
 
-        QSize size;
-        const QVariant sz = streams.first().props.value("size");
-        if (sz.canConvert<QDBusArgument>()) {
-            const QDBusArgument sa = sz.value<QDBusArgument>();
-            int w = 0, h = 0;
-            sa.beginStructure();
-            sa >> w >> h;
-            sa.endStructure();
-            size = QSize(w, h);
-        }
+        const QString newToken = results.value("restore_token").toString();
+        if (!newToken.isEmpty())
+            QSettings().setValue(tokenKey(), newToken); // tokens are single-use; keep the fresh one
+
+        auto readPair = [](const QVariant &v, int &a, int &b) {
+            if (!v.canConvert<QDBusArgument>())
+                return false;
+            const QDBusArgument da = v.value<QDBusArgument>();
+            da.beginStructure();
+            da >> a >> b;
+            da.endStructure();
+            return true;
+        };
+        int w = 0, h = 0, x = 0, y = 0;
+        const bool hasSize = readPair(streams.first().props.value("size"), w, h);
+        const bool hasPos = readPair(streams.first().props.value("position"), x, y);
+        const QSize size = hasSize ? QSize(w, h) : QSize();
+        const QRect geometry = (hasSize && hasPos) ? QRect(QPoint(x, y), size) : QRect();
 
         QDBusMessage msg = QDBusMessage::createMethodCall(kService, kPath, kScreenCast, "OpenPipeWireRemote");
         msg.setArguments({QVariant::fromValue(QDBusObjectPath(m_session)), QVariantMap()});
@@ -161,12 +175,23 @@ void ScreenCastPortal::onResponse(uint code, const QVariantMap &results)
             return;
         }
         m_fd = reply.arguments().first().value<QDBusUnixFileDescriptor>();
-        emit ready(streams.first().nodeId, size);
+        emit ready(streams.first().nodeId, size, geometry);
         break;
     }
     case Step::Idle:
         break;
     }
+}
+
+QString ScreenCastPortal::tokenKey() const
+{
+    // a monitor-only grant and a monitor-or-window grant are separate permissions
+    return m_allowWindows ? QStringLiteral("portal/restoreToken/any") : QStringLiteral("portal/restoreToken/monitor");
+}
+
+void ScreenCastPortal::forgetRestoreToken()
+{
+    QSettings().remove(tokenKey());
 }
 
 void ScreenCastPortal::fail(const QString &message)

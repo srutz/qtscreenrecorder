@@ -3,12 +3,15 @@
 #include <QApplication>
 #include <QDebug>
 #include <QFontDatabase>
+#include <QAction>
 #include <QMainWindow>
+#include <QMenuBar>
 #include <QMessageBox>
 #include <QTabBar>
 #include <QTabWidget>
 #include <QToolButton>
 #include "recordertab.h"
+#include "settingsdialog.h"
 #include "toast.h"
 
 class MainWindow : public QMainWindow {
@@ -23,11 +26,39 @@ public:
 
         auto *add = new QToolButton;
         add->setText("+");
-        add->setToolTip(tr("New recorder tab"));
+        add->setToolTip(tr("New Capture (Ctrl+T)"));
         add->setAutoRaise(true);
+        QFont addFont = add->font();
+        addFont.setPointSizeF(addFont.pointSizeF() * 1.5); // 50% larger than the default
+        addFont.setBold(true);
+        add->setFont(addFont);
         m_tabs->setCornerWidget(add, Qt::TopRightCorner);
         connect(add, &QToolButton::clicked, this, [this] { addTab(); });
         connect(m_tabs, &QTabWidget::tabCloseRequested, this, &MainWindow::closeTab);
+
+        auto *fileMenu = menuBar()->addMenu(tr("&File"));
+        auto *newAct = fileMenu->addAction(tr("&New Capture"));
+        newAct->setShortcut(QKeySequence::AddTab);
+        connect(newAct, &QAction::triggered, this, [this] { addTab(); });
+        fileMenu->addSeparator();
+        auto *settingsAct = fileMenu->addAction(tr("&Settings…"));
+        settingsAct->setMenuRole(QAction::NoRole);
+        connect(settingsAct, &QAction::triggered, this, [this] { SettingsDialog(this).exec(); });
+        fileMenu->addSeparator();
+        auto *aboutAct = fileMenu->addAction(tr("&About"));
+        aboutAct->setMenuRole(QAction::NoRole);
+        connect(aboutAct, &QAction::triggered, this, [this] {
+            QMessageBox::about(this, tr("About QtScreenRecorder"),
+                               tr("<h3>QtScreenRecorder %1</h3>"
+                                  "<p>A screen recorder for Linux Wayland desktops, built with Qt and GStreamer.</p>"
+                                  "<p>Author: Stepan Rutz (stepan.rutz AT stepanrutz.com)<br>"
+                                  "License: BSD 3-Clause. No warranty, no liability.</p>")
+                                   .arg(QCoreApplication::applicationVersion()));
+        });
+        fileMenu->addSeparator();
+        auto *quitAct = fileMenu->addAction(tr("&Quit"));
+        quitAct->setShortcut(QKeySequence::Quit);
+        connect(quitAct, &QAction::triggered, this, &QWidget::close);
 
         addTab();
         resize(820, 560);
@@ -81,6 +112,9 @@ int main(int argc, char *argv[])
     qputenv("QT_QPA_PLATFORM", "wayland");
 
     QApplication app(argc, argv);
+    QCoreApplication::setOrganizationName("qtscreenrecorder");
+    QCoreApplication::setApplicationName("qtscreenrecorder"); // used by QSettings
+    QCoreApplication::setApplicationVersion(PROJECT_VERSION_STRING);
     if (!QGuiApplication::platformName().startsWith("wayland")) {
         QMessageBox::critical(nullptr, "QtScreenRecorder", "This application only works on Wayland.");
         return 1;
@@ -109,8 +143,6 @@ int main(int argc, char *argv[])
     int fontId = QFontDatabase::addApplicationFont(":/common/resources/fonts/Lucide.ttf");
     if (fontId == -1)
         qWarning("Failed to load icon font.");
-    else
-        qDebug() << "Icon font loaded:" << QFontDatabase::applicationFontFamilies(fontId).value(0);
 
     MainWindow w;
     w.show();

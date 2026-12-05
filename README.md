@@ -6,7 +6,7 @@
 
 ## Description
 
-A screenrecorder tool for Linux Wayland Desktops. Implemented using Qt/C++ under the BSD license.
+A screenrecorder tool for Linux Wayland Desktops. Implemented using Qt/C++ under the BSD 3-Clause license (see [LICENSE](LICENSE)).
 
 ## Build
 
@@ -39,7 +39,11 @@ cmake -B build -S . -DCMAKE_PREFIX_PATH=/Users/sr/Qt/6.9.1/macos
 
 Iconfont from https://github.com/tobiasroeder/lucide-icon-font/tree/main
 
+## License
+
+BSD 3-Clause, see [LICENSE](LICENSE).
+
 ## Author
 
-Stepan Rutz. No warranty, no liability. Use at your own risk.
+Stepan Rutz (stepan.rutz AT stepanrutz.com). No warranty, no liability. Use at your own risk.
 

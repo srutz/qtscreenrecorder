@@ -3,6 +3,7 @@
 
 #include <QDBusUnixFileDescriptor>
 #include <QObject>
+#include <QRect>
 #include <QSize>
 #include <QVariantMap>
 
@@ -17,11 +18,14 @@ public:
     // allowWindows: let the user also pick a window instead of a monitor only.
     void start(bool allowWindows, bool embedCursor);
     void close();
+    // Drop the saved grant so the next start() shows the picker again.
+    void forgetRestoreToken();
 
     int pipeWireFd() const { return m_fd.isValid() ? m_fd.fileDescriptor() : -1; }
 
 signals:
-    void ready(uint nodeId, QSize streamSize);
+    // streamGeometry: position/size in compositor coordinates, null if the portal did not report it
+    void ready(uint nodeId, QSize streamSize, QRect streamGeometry);
     void failed(const QString &message);
 
 private slots:
@@ -33,6 +37,7 @@ private:
     void fail(const QString &message);
     void listen(const QString &token);
     void unlisten();
+    QString tokenKey() const;
 
     Step m_step = Step::Idle;
     QString m_session;

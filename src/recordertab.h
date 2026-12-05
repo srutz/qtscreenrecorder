@@ -43,13 +43,14 @@ private slots:
     void browseFolder();
     void onScreenshotResponse(uint code, const QVariantMap &results);
     void refreshSuggestions();
-    void onPortalReady(uint nodeId, QSize streamSize);
+    void onPortalReady(uint nodeId, QSize streamSize, QRect streamGeometry);
     void onPortalFailed(const QString &message);
     void onProcessFinished(int exitCode, QProcess::ExitStatus status);
 
 private:
     enum class State { Idle, Starting, Recording, Stopping };
 
+    void loadSettings();
     void showSelector(const QPixmap &background);
     void beginEncoding(uint nodeId, QSize streamSize);
     void startCountdown(uint nodeId, QSize streamSize);
@@ -76,6 +77,7 @@ private:
     QString m_outPath;
     QRect m_region;
     QSize m_regionScreen;
+    QRect m_regionScreenGeometry; // logical geometry of the screen the region was drawn on
     qreal m_regionDpr = 1.0;
     bool m_selecting = false;
     QString m_shotPath;

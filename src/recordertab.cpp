@@ -2,6 +2,7 @@
 
 #include "regionselector.h"
 #include "screencastportal.h"
+#include "settingsdialog.h"
 #include "toast.h"
 
 #include <QButtonGroup>
@@ -38,6 +39,7 @@
 #include <QSlider>
 #include <QPushButton>
 #include <QScreen>
+#include <QSettings>
 #include <QSpinBox>
 #include <QSplitter>
 #include <QStandardPaths>
@@ -278,10 +280,30 @@ RecorderTab::RecorderTab(QWidget *parent)
     auto *lay = new QHBoxLayout(this);
     lay->addWidget(splitter);
 
+    loadSettings();
     refreshSuggestions();
     m_name->setText(m_name->completer()->model()->index(0, 0).data().toString());
     updateUi();
     restartMeter();
+}
+
+void RecorderTab::loadSettings()
+{
+    // Defaults come from the Settings dialog; nothing is remembered from the last recording.
+    const DefaultSettings d = DefaultSettings::load();
+    m_folder->setText(d.folder);
+    m_format->setCurrentIndex(qMax(0, m_format->findData(d.format)));
+    m_quality->setCurrentIndex(qBound(0, d.quality, m_quality->count() - 1));
+    m_fps->setValue(d.fps);
+    m_delay->setValue(d.delay);
+    m_cursor->setChecked(d.cursor);
+    if (m_audio->isEnabled()) {
+        m_audio->setChecked(d.audio);
+        m_volume->setValue(d.volume);
+    }
+    // A region cannot be a default (it needs a fresh selection), but "Fullscreen / Window" can.
+    if (d.fullscreen)
+        m_fullBtn->setChecked(true);
 }
 
 RecorderTab::~RecorderTab()
@@ -377,9 +399,11 @@ void RecorderTab::showSelector(const QPixmap &background)
         sel->setBackground(bg);
     }
     const qreal dpr = screen->devicePixelRatio();
-    connect(sel, &RegionSelector::regionSelected, this, [this, dpr](const QRect &r, const QSize &s) {
+    const QRect screenGeometry = screen->geometry();
+    connect(sel, &RegionSelector::regionSelected, this, [this, dpr, screenGeometry](const QRect &r, const QSize &s) {
         m_region = r;
         m_regionScreen = s;
+        m_regionScreenGeometry = screenGeometry;
         m_regionDpr = dpr;
         m_regionShot = m_shot.isNull() ? QPixmap()
                                        : m_shot.copy(QRect(r.topLeft() * dpr, r.size() * dpr));
@@ -735,10 +759,24 @@ QStringList RecorderTab::buildPipeline(uint nodeId, QSize streamSize, const QStr
     return a;
 }
 
-void RecorderTab::onPortalReady(uint nodeId, QSize streamSize)
+void RecorderTab::onPortalReady(uint nodeId, QSize streamSize, QRect streamGeometry)
 {
     if (m_state != State::Starting)
         return;
+    // The region was drawn on one screen; make sure the portal (or a remembered grant) gave us that one.
+    if (m_regionBtn->isChecked() && streamGeometry.isValid() && m_regionScreenGeometry.isValid()) {
+        const bool same = (streamGeometry.topLeft() - m_regionScreenGeometry.topLeft()).manhattanLength() <= 2
+                          && qAbs(streamGeometry.width() - m_regionScreenGeometry.width()) <= 2
+                          && qAbs(streamGeometry.height() - m_regionScreenGeometry.height()) <= 2;
+        if (!same) {
+            m_portal->forgetRestoreToken(); // a remembered grant for the wrong monitor must not stick
+            m_portal->close();
+            setState(State::Idle);
+            setStatus(tr("The selected screen does not match the region's screen. Select the region again, "
+                         "or choose the screen the region was drawn on."));
+            return;
+        }
+    }
     if (m_delay->value() > 0)
         startCountdown(nodeId, streamSize);
     else

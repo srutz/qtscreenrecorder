@@ -26,6 +26,7 @@ qt_add_executable(${PROJECT_NAME}
     ${PROJECT_SOURCES}
 )
 
+target_compile_definitions(${PROJECT_NAME} PRIVATE PROJECT_VERSION_STRING="${PROJECT_VERSION}")
 target_link_libraries(${PROJECT_NAME} PRIVATE Qt6::Widgets Qt6::DBus)
 
 qt_finalize_executable(${PROJECT_NAME})
